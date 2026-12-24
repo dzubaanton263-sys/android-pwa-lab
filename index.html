@@ -6,12 +6,11 @@
 <meta name="theme-color" content="#121212">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Android Lab → PWA</title>
+<title>Android Lab PWA</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%23121212'/><path d='M96 40 L140 70 L140 130 L96 160 L52 130 L52 70 Z' fill='none' stroke='%2300E676' stroke-width='6'/><circle cx='96' cy='100' r='20' fill='%23FFC107'/></svg>">
 <style>
-/* ============ RESET & BASE ============ */
+/* ============ RESET ============ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
 body {
@@ -24,11 +23,26 @@ body {
   overscroll-behavior: none;
 }
 
-/* ============ CUSTOM SCROLLBAR (Android-style) ============ */
+/* ============ SCROLLBAR ============ */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #00E67680; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #00E676; }
+
+/* ============ ICON SYSTEM (замена эмодзи) ============ */
+.ic {
+  display: inline-block;
+  width: 20px; height: 20px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+.ic-sm { width: 16px; height: 16px; }
+.ic-lg { width: 24px; height: 24px; }
+.ic-xl { width: 32px; height: 32px; }
+.ic-green { color: #00E676; }
+.ic-yellow { color: #FFC107; }
+.ic-muted { color: #757575; }
 
 /* ============ APP SHELL ============ */
 #app {
@@ -43,7 +57,22 @@ body {
   box-shadow: 0 0 40px rgba(0,230,118,0.08);
 }
 
-/* ============ APP BAR (Material) ============ */
+/* ============ STATUS BAR ============ */
+.status-bar {
+  height: 24px;
+  background: #0A0A0A;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 11px;
+  color: #757575;
+  flex-shrink: 0;
+}
+.status-icons { display: flex; gap: 4px; align-items: center; }
+.status-icons .ic { width: 12px; height: 12px; }
+
+/* ============ APP BAR ============ */
 .app-bar {
   display: flex;
   align-items: center;
@@ -54,7 +83,6 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,0.5);
   z-index: 100;
   flex-shrink: 0;
-  position: relative;
 }
 .app-bar .icon-btn {
   width: 40px; height: 40px;
@@ -64,7 +92,6 @@ body {
   background: transparent;
   border: none;
   color: #00E676;
-  font-size: 22px;
   position: relative;
   overflow: hidden;
   transition: background 0.2s;
@@ -76,18 +103,17 @@ body {
   font-weight: 500;
   padding: 0 8px;
   color: #E0E0E0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .app-bar .title .accent { color: #FFC107; }
 
-/* ============ SCREENS CONTAINER ============ */
-.screens {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-}
+/* ============ SCREENS ============ */
+.screens { flex: 1; position: relative; overflow: hidden; }
 .screen {
   position: absolute;
   inset: 0;
@@ -99,11 +125,7 @@ body {
   transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s;
   pointer-events: none;
 }
-.screen.active {
-  transform: translateX(0);
-  opacity: 1;
-  pointer-events: auto;
-}
+.screen.active { transform: translateX(0); opacity: 1; pointer-events: auto; }
 .screen.exit-left { transform: translateX(-30%); opacity: 0; }
 
 /* ============ CARDS ============ */
@@ -114,16 +136,19 @@ body {
   margin-bottom: 12px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.4);
   border: 1px solid #2A2A2A;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s;
 }
 .card:active { transform: scale(0.98); }
 .card-title {
   color: #FFC107;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .card-body { color: #BDBDBD; font-size: 14px; line-height: 1.5; }
 .card-body .primary { color: #00E676; font-weight: 500; }
@@ -133,7 +158,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   padding: 12px 20px;
   border: none;
   border-radius: 8px;
@@ -151,7 +176,6 @@ body {
   box-shadow: 0 2px 4px rgba(0,230,118,0.3);
 }
 .btn:hover { box-shadow: 0 4px 12px rgba(0,230,118,0.5); transform: translateY(-1px); }
-.btn:active { transform: translateY(0); }
 .btn.secondary {
   background: transparent;
   color: #00E676;
@@ -166,7 +190,7 @@ body {
 .btn.full { width: 100%; }
 .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 
-/* ============ RIPPLE EFFECT ============ */
+/* ============ RIPPLE ============ */
 .ripple {
   position: absolute;
   border-radius: 50%;
@@ -175,11 +199,9 @@ body {
   animation: ripple-anim 0.6s linear;
   pointer-events: none;
 }
-@keyframes ripple-anim {
-  to { transform: scale(4); opacity: 0; }
-}
+@keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
 
-/* ============ LIST ITEMS ============ */
+/* ============ LIST ============ */
 .list-item {
   background: #1E1E1E;
   padding: 14px 16px;
@@ -190,11 +212,24 @@ body {
   position: relative;
   overflow: hidden;
   transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .list-item:active { background: #252525; }
+.list-item .li-body { flex: 1; }
 .list-item .li-title { color: #E0E0E0; font-size: 15px; font-weight: 500; }
 .list-item .li-sub { color: #757575; font-size: 12px; margin-top: 4px; }
 .list-item.selected { border-left-color: #FFC107; background: #252525; }
+.list-item .li-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #00E67620;
+  display: flex; align-items: center; justify-content: center;
+  color: #00E676;
+  flex-shrink: 0;
+}
+.list-item.selected .li-icon { background: #FFC10720; color: #FFC107; }
 
 /* ============ DROPDOWN MENU ============ */
 .dropdown-menu {
@@ -204,7 +239,7 @@ body {
   background: #1E1E1E;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-  min-width: 180px;
+  min-width: 200px;
   z-index: 200;
   overflow: hidden;
   transform: scale(0.9) translateY(-10px);
@@ -227,6 +262,9 @@ body {
   position: relative;
   overflow: hidden;
   transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .dropdown-menu .menu-item:hover { background: #00E67615; }
 .dropdown-menu .menu-item.danger { color: #FF5252; }
@@ -238,7 +276,7 @@ body {
   background: #1E1E1E;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.7);
-  min-width: 160px;
+  min-width: 180px;
   z-index: 300;
   overflow: hidden;
   border: 1px solid #00E67640;
@@ -247,7 +285,7 @@ body {
 .context-menu.open { display: block; animation: fadeIn 0.15s; }
 @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 
-/* ============ FORM CONTROLS (Material-style) ============ */
+/* ============ FORM CONTROLS ============ */
 .control-section {
   background: #1E1E1E;
   border-radius: 12px;
@@ -262,20 +300,15 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.8px;
   margin-bottom: 12px;
-  display: block;
-}
-
-/* Checkbox (Android Material) */
-.md-checkbox {
   display: flex;
   align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  padding: 8px 0;
+  gap: 8px;
 }
+
+/* Checkbox */
+.md-checkbox { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 0; }
 .md-checkbox input {
-  appearance: none;
-  -webkit-appearance: none;
+  appearance: none; -webkit-appearance: none;
   width: 20px; height: 20px;
   border: 2px solid #00E676;
   border-radius: 3px;
@@ -284,9 +317,7 @@ body {
   transition: all 0.2s;
   flex-shrink: 0;
 }
-.md-checkbox input:checked {
-  background: #00E676;
-}
+.md-checkbox input:checked { background: #00E676; }
 .md-checkbox input:checked::after {
   content: '';
   position: absolute;
@@ -298,17 +329,10 @@ body {
 }
 .md-checkbox span { color: #E0E0E0; font-size: 14px; }
 
-/* Radio (Android Material) */
-.md-radio {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  padding: 8px 0;
-}
+/* Radio */
+.md-radio { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 0; }
 .md-radio input {
-  appearance: none;
-  -webkit-appearance: none;
+  appearance: none; -webkit-appearance: none;
   width: 20px; height: 20px;
   border: 2px solid #00E676;
   border-radius: 50%;
@@ -316,9 +340,6 @@ body {
   cursor: pointer;
   transition: all 0.2s;
   flex-shrink: 0;
-}
-.md-radio input:checked {
-  border-color: #00E676;
 }
 .md-radio input:checked::after {
   content: '';
@@ -329,14 +350,8 @@ body {
 }
 .md-radio span { color: #E0E0E0; font-size: 14px; }
 
-/* ToggleButton (Android Switch-style) */
-.md-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 0;
-  cursor: pointer;
-}
+/* Toggle */
+.md-toggle { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; cursor: pointer; }
 .md-toggle .switch {
   width: 44px; height: 24px;
   background: #424242;
@@ -357,17 +372,11 @@ body {
 }
 .md-toggle input { display: none; }
 .md-toggle input:checked + .switch { background: #00E67660; }
-.md-toggle input:checked + .switch::after {
-  left: 22px;
-  background: #00E676;
-}
+.md-toggle input:checked + .switch::after { left: 22px; background: #00E676; }
 .md-toggle .label { color: #E0E0E0; font-size: 14px; }
 
-/* EditText (Material Outlined) */
-.md-input-wrap {
-  position: relative;
-  margin: 12px 0;
-}
+/* Input */
+.md-input-wrap { position: relative; margin: 12px 0; }
 .md-input {
   width: 100%;
   padding: 14px 12px;
@@ -390,10 +399,9 @@ body {
   color: #00E676;
   font-size: 12px;
   pointer-events: none;
-  transition: all 0.2s;
 }
 
-/* Smile button (graphic button with 3 states) */
+/* Smile button */
 .smile-btn {
   width: 80px; height: 80px;
   border-radius: 50%;
@@ -433,163 +441,198 @@ body {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   max-width: 90%;
   text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
 
-/* ============ EMPTY STATE ============ */
-.empty {
-  text-align: center;
-  padding: 40px 20px;
-  color: #757575;
+/* ============ EMPTY ============ */
+.empty { text-align: center; padding: 40px 20px; color: #757575; }
+.empty .empty-icon {
+  width: 64px; height: 64px;
+  margin: 0 auto 12px;
+  color: #424242;
 }
-.empty .emoji { font-size: 48px; margin-bottom: 12px; }
-
-/* ============ FAB ============ */
-.fab {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-  width: 56px; height: 56px;
-  border-radius: 50%;
-  background: #FFC107;
-  color: #121212;
-  border: none;
-  font-size: 28px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(255,193,7,0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  transition: all 0.2s;
-  overflow: hidden;
-  position: relative;
-}
-.fab:hover { transform: scale(1.05); box-shadow: 0 6px 16px rgba(255,193,7,0.6); }
 
 /* ============ UTILS ============ */
-.row { display: flex; gap: 8px; align-items: center; }
-.spacer { flex: 1; }
-.hidden { display: none !important; }
 .center { text-align: center; }
-.mt-8 { margin-top: 8px; } .mt-16 { margin-top: 16px; }
-.text-green { color: #00E676; }
-.text-yellow { color: #FFC107; }
+.mt-8 { margin-top: 8px; }
 .text-muted { color: #757575; font-size: 12px; }
-
-/* ============ STATUS BAR (fake Android) ============ */
-.status-bar {
-  height: 24px;
-  background: #0A0A0A;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
-  font-size: 11px;
-  color: #757575;
-  flex-shrink: 0;
-}
+.hidden { display: none !important; }
 </style>
 </head>
 <body>
 
+<!-- SVG SPRITE (скрытый, содержит все иконки) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-metro" viewBox="0 0 24 24"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2l2-2h4l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-6H6V6h5v5zm2 0V6h5v5h-5zm3.5 6c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
+  <symbol id="i-station" viewBox="0 0 24 24"><path d="M12 2L2 7v2h20V7L12 2zM4 11v8h3v-8H4zm5 0v8h3v-8H9zm5 0v8h3v-8h-3zm5 0v8h3v-8h-3zM2 22h20v-2H2v2z"/></symbol>
+  <symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94 0 .31.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></symbol>
+  <symbol id="i-empty" viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm0 12H4V8h16v10z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol>
+  <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M20 18.59L7.59 6.17C8.36 4.86 9.68 4 11 4c1.97 0 3.74 1.02 4.78 2.59L20 11V6h-2v4.17l-2.59-2.58C14.27 5.78 12.69 5 11 5c-1.69 0-3.27.78-4.41 2.17L2 2.59 3.41 1.17 20.59 18.59 20 18.59zM19 19H5v-1.17l2-2V11c0-2.21.9-4.21 2.36-5.66l1.41 1.41C9.68 7.84 9 9.34 9 11v5l-2 2v1h10v-1l-2-2v-4.17l2 2V16l2 2v1z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  <symbol id="i-dog" viewBox="0 0 24 24"><path d="M19 6c-1.12 0-2.22.3-3.17.85L14 5.5c-.9-.9-2.1-1.5-3.41-1.5S8.09 4.6 7.17 5.5L4.5 8.17C3.33 9.33 2.67 10.9 2.67 12.5c0 1.61.66 3.17 1.83 4.33L7 19.33l2.5-2.5 2.5 2.5 2.5-2.5 2.5 2.5 2.5-2.5c1.17-1.16 1.83-2.72 1.83-4.33 0-1.6-.66-3.17-1.83-4.33L19 6z"/></symbol>
+  <symbol id="i-cat" viewBox="0 0 24 24"><path d="M12 2C9.24 2 7 4.24 7 7v1H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2h-2V7c0-2.76-2.24-5-5-5zm-2 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm4 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-2-4c-1.1 0-2-.9-2-2h4c0 1.1-.9 2-2 2z"/></symbol>
+  <symbol id="i-rabbit" viewBox="0 0 24 24"><path d="M19.5 6c-1.2 0-2.2.7-2.7 1.7L15 10.5V7c0-1.7-1.3-3-3-3S9 5.3 9 7v3.5L7.2 7.7C6.7 6.7 5.7 6 4.5 6 3.1 6 2 7.1 2 8.5c0 .8.4 1.5 1 2l4 3.5V20h10v-6l4-3.5c.6-.5 1-1.2 1-2 0-1.4-1.1-2.5-2.5-2.5zM10 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm4 0c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 22h20V2z M17 7L7 17h10z" opacity=".3"/><path d="M2 22h20V2zm2-2v-9l9 9z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+</svg>
+
 <div id="app">
-  <!-- Fake status bar for Android feel -->
+  <!-- Status bar -->
   <div class="status-bar">
     <span id="clock">--:--</span>
-    <span>📶 📡 🔋</span>
+    <div class="status-icons">
+      <svg class="ic"><use href="#i-signal"/></svg>
+      <svg class="ic"><use href="#i-wifi"/></svg>
+      <svg class="ic"><use href="#i-battery"/></svg>
+    </div>
   </div>
 
   <!-- App Bar -->
   <header class="app-bar">
-    <button class="icon-btn hidden" id="btnBack" aria-label="Назад">←</button>
+    <button class="icon-btn hidden" id="btnBack" aria-label="Назад">
+      <svg class="ic ic-lg"><use href="#i-back"/></svg>
+    </button>
     <div class="title" id="appTitle">Android <span class="accent">Lab</span></div>
-    <button class="icon-btn" id="btnMenu" aria-label="Меню">⋮</button>
+    <button class="icon-btn" id="btnMenu" aria-label="Меню">
+      <svg class="ic ic-lg"><use href="#i-more"/></svg>
+    </button>
   </header>
 
-  <!-- Dropdown menu -->
   <div class="dropdown-menu" id="dropdownMenu"></div>
 
-  <!-- Screens container -->
   <div class="screens" id="screens">
 
-    <!-- SCREEN 1: HOME -->
+    <!-- HOME -->
     <section class="screen active" data-screen="home">
       <div class="card">
-        <div class="card-title">📋 Задание 1 · Одногруппники</div>
+        <div class="card-title">
+          <svg class="ic ic-yellow"><use href="#i-list"/></svg>
+          Задание 1 · Одногруппники
+        </div>
         <div class="card-body">
           Работа с <span class="primary">IndexedDB</span> (аналог SQLite).
-          Таблица содержит: ID, ФИО, время добавления.
+          Таблица: ID, ФИО, время добавления.
         </div>
         <div class="btn-group">
-          <button class="btn full" data-action="show-classmates">📖 Показать список</button>
-          <button class="btn secondary full" data-action="add-classmate">➕ Добавить запись</button>
-          <button class="btn warning full" data-action="update-last">✏️ Изменить последнюю на "Иванов И.И."</button>
+          <button class="btn full" data-action="show-classmates">
+            <svg class="ic"><use href="#i-book"/></svg> Показать список
+          </button>
+          <button class="btn secondary full" data-action="add-classmate">
+            <svg class="ic"><use href="#i-plus"/></svg> Добавить запись
+          </button>
+          <button class="btn warning full" data-action="update-last">
+            <svg class="ic"><use href="#i-edit"/></svg> Изменить последнюю
+          </button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">🚇 Задание 3 · MetroPicker</div>
+        <div class="card-title">
+          <svg class="ic ic-yellow"><use href="#i-metro"/></svg>
+          Задание 3 · MetroPicker
+        </div>
         <div class="card-body">
-          Выбор станции метро через отдельный экран.
-          Выбрано: <span class="primary" id="selectedStationDisplay">не выбрано</span>
+          Выбор станции метро. Выбрано:
+          <span class="primary" id="selectedStationDisplay">не выбрано</span>
         </div>
         <div class="btn-group">
-          <button class="btn full" data-action="open-metro">🚉 Выбрать станцию</button>
+          <button class="btn full" data-action="open-metro">
+            <svg class="ic"><use href="#i-station"/></svg> Выбрать станцию
+          </button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">🎛️ Задание 7 · Элементы управления</div>
+        <div class="card-title">
+          <svg class="ic ic-yellow"><use href="#i-controls"/></svg>
+          Задание 7 · Элементы управления
+        </div>
         <div class="card-body">
           Графические кнопки, CheckBox, ToggleButton, RadioButton, EditText.
         </div>
         <div class="btn-group">
-          <button class="btn full" data-action="open-controls">⚙️ Открыть экран</button>
+          <button class="btn full" data-action="open-controls">
+            <svg class="ic"><use href="#i-gear"/></svg> Открыть экран
+          </button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">📞 Неявные Intent (Web API)</div>
+        <div class="card-title">
+          <svg class="ic ic-yellow"><use href="#i-phone"/></svg>
+          Неявные Intent (Web API)
+        </div>
         <div class="card-body">
           Эмуляция ACTION_DIAL через <span class="primary">tel:</span> URI.
         </div>
         <div class="btn-group">
-          <a class="btn full" href="tel:+74955029911" style="text-decoration:none;">📞 Позвонить (495) 502-99-11</a>
-          <button class="btn secondary full" data-action="share-app">🔗 Поделиться (Web Share)</button>
+          <a class="btn full" href="tel:+74955029911" style="text-decoration:none;">
+            <svg class="ic"><use href="#i-phone"/></svg> Позвонить (495) 502-99-11
+          </a>
+          <button class="btn secondary full" data-action="share-app">
+            <svg class="ic"><use href="#i-share"/></svg> Поделиться (Web Share)
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 2: CLASSMATES LIST -->
+    <!-- CLASSMATES -->
     <section class="screen" data-screen="classmates">
       <div id="classmatesList"></div>
     </section>
 
-    <!-- SCREEN 3: METRO PICKER (main) -->
+    <!-- METRO -->
     <section class="screen" data-screen="metro">
       <div class="card">
-        <div class="card-title">🚉 Выбранная станция</div>
-        <div class="card-body" id="metroSelectedCard" oncontextmenu="return false;">
+        <div class="card-title">
+          <svg class="ic"><use href="#i-station"/></svg>
+          Выбранная станция
+        </div>
+        <div class="card-body" id="metroSelectedCard">
           <span class="primary" id="metroSelectedText" style="font-size:18px;">не выбрано</span>
         </div>
       </div>
       <div class="btn-group">
-        <button class="btn full" data-action="open-metro-list">📋 Открыть список станций</button>
+        <button class="btn full" data-action="open-metro-list">
+          <svg class="ic"><use href="#i-list"/></svg> Открыть список станций
+        </button>
       </div>
     </section>
 
-    <!-- SCREEN 4: METRO LIST (ListViewActivity) -->
+    <!-- METRO LIST -->
     <section class="screen" data-screen="metro-list">
-      <div class="text-muted" style="margin-bottom:12px;">Нажмите на станцию для выбора. Долгое нажатие — контекстное меню.</div>
+      <div class="text-muted" style="margin-bottom:12px;">
+        Нажмите на станцию для выбора. Долгое нажатие — контекстное меню.
+      </div>
       <div id="metroList"></div>
     </section>
 
-    <!-- SCREEN 5: CONTROLS -->
+    <!-- CONTROLS -->
     <section class="screen" data-screen="controls">
-      <!-- Graphic button (smile) -->
       <div class="control-section">
-        <label class="control-label">Графическая кнопка (3 состояния)</label>
+        <label class="control-label">
+          <svg class="ic ic-yellow"><use href="#i-gear"/></svg>
+          Графическая кнопка (3 состояния)
+        </label>
         <div class="center">
           <button class="smile-btn" id="smileBtn" aria-label="Смайлик">
             <svg viewBox="0 0 100 100">
@@ -603,18 +646,22 @@ body {
         </div>
       </div>
 
-      <!-- CheckBox -->
       <div class="control-section">
-        <label class="control-label">CheckBox</label>
+        <label class="control-label">
+          <svg class="ic ic-yellow"><use href="#i-check"/></svg>
+          CheckBox
+        </label>
         <label class="md-checkbox">
           <input type="checkbox" id="chkBox">
           <span>Выбери меня</span>
         </label>
       </div>
 
-      <!-- ToggleButton -->
       <div class="control-section">
-        <label class="control-label">ToggleButton</label>
+        <label class="control-label">
+          <svg class="ic ic-yellow"><use href="#i-bell"/></svg>
+          ToggleButton
+        </label>
         <label class="md-toggle">
           <span class="label" id="toggleLabel">Звонок выключен</span>
           <input type="checkbox" id="toggleBtn">
@@ -622,43 +669,43 @@ body {
         </label>
       </div>
 
-      <!-- RadioGroup -->
       <div class="control-section">
-        <label class="control-label">RadioGroup (взаимоисключающие)</label>
-        <label class="md-radio"><input type="radio" name="animal" value="Собачка"><span>🐕 Собачка</span></label>
-        <label class="md-radio"><input type="radio" name="animal" value="Кошечка"><span>🐈 Кошечка</span></label>
-        <label class="md-radio"><input type="radio" name="animal" value="Кролик"><span>🐇 Кролик</span></label>
+        <label class="control-label">
+          <svg class="ic ic-yellow"><use href="#i-list"/></svg>
+          RadioGroup (взаимоисключающие)
+        </label>
+        <label class="md-radio"><input type="radio" name="animal" value="Собачка"><span>Собачка</span></label>
+        <label class="md-radio"><input type="radio" name="animal" value="Кошечка"><span>Кошечка</span></label>
+        <label class="md-radio"><input type="radio" name="animal" value="Кролик"><span>Кролик</span></label>
       </div>
 
-      <!-- EditText -->
       <div class="control-section">
-        <label class="control-label">EditText (Enter для подтверждения)</label>
+        <label class="control-label">
+          <svg class="ic ic-yellow"><use href="#i-edit"/></svg>
+          EditText (Enter для подтверждения)
+        </label>
         <div class="md-input-wrap">
           <input type="text" class="md-input" id="userName" placeholder=" ">
           <label class="md-input-label">Введите имя</label>
         </div>
-        <button class="btn secondary full mt-8" id="btnClear">🗑️ Очистить</button>
+        <button class="btn secondary full mt-8" id="btnClear">
+          <svg class="ic"><use href="#i-delete"/></svg> Очистить
+        </button>
       </div>
     </section>
 
   </div>
 </div>
 
-<!-- Context menu -->
 <div class="context-menu" id="contextMenu"></div>
-
-<!-- Toast -->
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============================================================
-   INDEXED-DB WRAPPER (аналог SQLiteOpenHelper)
-   ============================================================ */
+/* ============ DB (IndexedDB wrapper) ============ */
 const DB = {
   name: 'AndroidLabDB',
   version: 1,
   db: null,
-
   open() {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open(this.name, this.version);
@@ -667,187 +714,135 @@ const DB = {
       req.onerror = () => reject(req.error);
     });
   },
-
-  // Аналог onCreate + onUpgrade из SQLiteOpenHelper
   onUpgrade(db, oldV, newV) {
-    console.log(`[DB] onUpgrade: ${oldV} → ${newV}`);
-    // Задание 2: миграция схемы
-    if (oldV < 1) {
-      if (!db.objectStoreNames.contains('classmates')) {
-        const store = db.createObjectStore('classmates', { keyPath: 'id', autoIncrement: true });
-        store.createIndex('addedAt', 'addedAt');
-      }
-    }
-    // Пример будущей миграции на v2 (разделение ФИО на Ф/И/О)
-    if (oldV < 2) {
-      // db.deleteObjectStore('classmates');
-      // ... создание новой схемы
+    if (oldV < 1 && !db.objectStoreNames.contains('classmates')) {
+      const store = db.createObjectStore('classmates', { keyPath: 'id', autoIncrement: true });
+      store.createIndex('addedAt', 'addedAt');
     }
   },
-
-  // Аналог db.execSQL("INSERT...")
-  insert(storeName, data) {
-    return new Promise((resolve, reject) => {
-      const tx = this.db.transaction(storeName, 'readwrite');
-      const req = tx.objectStore(storeName).add(data);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+  insert(store, data) {
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      const r = tx.objectStore(store).add(data);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
     });
   },
-
-  // Аналог Cursor query() + moveToFirst/Next
-  getAll(storeName) {
-    return new Promise((resolve, reject) => {
-      const tx = this.db.transaction(storeName, 'readonly');
-      const req = tx.objectStore(storeName).getAll();
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+  getAll(store) {
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction(store, 'readonly');
+      const r = tx.objectStore(store).getAll();
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
     });
   },
-
-  // Аналог update()
-  update(storeName, data) {
-    return new Promise((resolve, reject) => {
-      const tx = this.db.transaction(storeName, 'readwrite');
-      const req = tx.objectStore(storeName).put(data);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+  update(store, data) {
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      const r = tx.objectStore(store).put(data);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
     });
   },
-
-  // Аналог delete()
-  deleteAll(storeName) {
-    return new Promise((resolve, reject) => {
-      const tx = this.db.transaction(storeName, 'readwrite');
-      const req = tx.objectStore(storeName).clear();
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
+  deleteAll(store) {
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      const r = tx.objectStore(store).clear();
+      r.onsuccess = () => res();
+      r.onerror = () => rej(r.error);
     });
   },
-
-  getLast(storeName) {
-    return new Promise((resolve, reject) => {
-      const tx = this.db.transaction(storeName, 'readonly');
-      const store = tx.objectStore(storeName);
+  getLast(store) {
+    return new Promise((res) => {
+      const tx = this.db.transaction(store, 'readonly');
       const all = [];
-      store.openCursor().onsuccess = (e) => {
-        const cursor = e.target.result;
-        if (cursor) { all.push(cursor.value); cursor.continue(); }
-        else resolve(all[all.length - 1] || null);
+      tx.objectStore(store).openCursor().onsuccess = (e) => {
+        const c = e.target.result;
+        if (c) { all.push(c.value); c.continue(); }
+        else res(all[all.length - 1] || null);
       };
     });
   }
 };
 
-/* ============================================================
-   APP STATE
-   ============================================================ */
-const state = {
-  currentScreen: 'home',
-  history: ['home'],
-  selectedStation: null,
-  classmatesSeeded: false
-};
-
-const screenTitles = {
+/* ============ STATE ============ */
+const state = { currentScreen: 'home', history: ['home'], selectedStation: null, seeded: false };
+const titles = {
   'home': 'Android <span class="accent">Lab</span>',
-  'classmates': '📋 <span class="accent">Одногруппники</span>',
-  'metro': '🚇 <span class="accent">MetroPicker</span>',
-  'metro-list': '📋 <span class="accent">Список станций</span>',
-  'controls': '🎛️ <span class="accent">Controls</span>'
+  'classmates': '<svg class="ic ic-yellow"><use href="#i-list"/></svg> <span class="accent">Одногруппники</span>',
+  'metro': '<svg class="ic ic-yellow"><use href="#i-metro"/></svg> <span class="accent">MetroPicker</span>',
+  'metro-list': '<svg class="ic ic-yellow"><use href="#i-station"/></svg> <span class="accent">Список станций</span>',
+  'controls': '<svg class="ic ic-yellow"><use href="#i-controls"/></svg> <span class="accent">Controls</span>'
 };
 
-/* ============================================================
-   NAVIGATION (SPA transitions)
-   ============================================================ */
+/* ============ NAV ============ */
 function navigateTo(screen) {
   if (screen === state.currentScreen) return;
   const cur = document.querySelector(`.screen[data-screen="${state.currentScreen}"]`);
   const next = document.querySelector(`.screen[data-screen="${screen}"]`);
   if (!next) return;
-
   cur.classList.remove('active');
   cur.classList.add('exit-left');
   next.classList.add('active');
-
   setTimeout(() => cur.classList.remove('exit-left'), 350);
-
   state.history.push(screen);
   state.currentScreen = screen;
   updateAppBar();
 }
-
 function goBack() {
   if (state.history.length <= 1) return;
   state.history.pop();
   const prev = state.history[state.history.length - 1];
-  const cur = document.querySelector(`.screen[data-screen="${state.currentScreen}"]`);
-  const back = document.querySelector(`.screen[data-screen="${prev}"]`);
-  cur.classList.remove('active');
-  back.classList.add('active');
+  document.querySelector(`.screen[data-screen="${state.currentScreen}"]`).classList.remove('active');
+  document.querySelector(`.screen[data-screen="${prev}"]`).classList.add('active');
   state.currentScreen = prev;
   updateAppBar();
 }
-
 function updateAppBar() {
-  document.getElementById('appTitle').innerHTML = screenTitles[state.currentScreen] || '';
-  const backBtn = document.getElementById('btnBack');
-  if (state.currentScreen === 'home') backBtn.classList.add('hidden');
-  else backBtn.classList.remove('hidden');
+  document.getElementById('appTitle').innerHTML = titles[state.currentScreen] || '';
+  document.getElementById('btnBack').classList.toggle('hidden', state.currentScreen === 'home');
 }
 
-/* ============================================================
-   RIPPLE EFFECT
-   ============================================================ */
+/* ============ RIPPLE ============ */
 function attachRipple(el) {
   el.addEventListener('pointerdown', (e) => {
     const rect = el.getBoundingClientRect();
     const size = Math.max(rect.width, rect.height);
-    const ripple = document.createElement('span');
-    ripple.className = 'ripple';
-    ripple.style.width = ripple.style.height = size + 'px';
-    ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
-    ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
-    el.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 600);
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size/2) + 'px';
+    r.style.top = (e.clientY - rect.top - size/2) + 'px';
+    el.appendChild(r);
+    setTimeout(() => r.remove(), 600);
   });
 }
-document.querySelectorAll('.btn, .icon-btn, .list-item, .fab, .menu-item').forEach(attachRipple);
+document.querySelectorAll('.btn, .icon-btn, .list-item, .menu-item').forEach(attachRipple);
 
-/* ============================================================
-   TOAST
-   ============================================================ */
+/* ============ TOAST ============ */
 function toast(msg, duration = 2500) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
+  t.innerHTML = `<svg class="ic ic-green"><use href="#i-check"/></svg><span>${msg}</span>`;
   t.classList.add('show');
   clearTimeout(t._timer);
   t._timer = setTimeout(() => t.classList.remove('show'), duration);
 }
 
-/* ============================================================
-   DROPDOWN MENU (Options Menu)
-   ============================================================ */
+/* ============ MENU ============ */
 const menuConfig = {
   home: [
-    { label: '🔄 Сбросить БД', action: 'reset-db' },
-    { label: 'ℹ️ О приложении', action: 'about' },
+    { label: 'Сбросить БД', icon: 'i-refresh', action: 'reset-db' },
+    { label: 'О приложении', icon: 'i-info', action: 'about' },
     { divider: true },
-    { label: '🚪 Выйти', action: 'exit', danger: true }
+    { label: 'Выйти', icon: 'i-exit', action: 'exit', danger: true }
   ],
-  classmates: [
-    { label: '🔄 Обновить', action: 'refresh-classmates' }
-  ],
+  classmates: [{ label: 'Обновить', icon: 'i-refresh', action: 'refresh-classmates' }],
   metro: [
-    { label: '↩️ Вернуться', action: 'back' },
-    { label: '🗑️ Сбросить выбор', action: 'reset-station' }
+    { label: 'Вернуться', icon: 'i-back', action: 'back' },
+    { label: 'Сбросить выбор', icon: 'i-delete', action: 'reset-station' }
   ],
-  'metro-list': [
-    { label: '↩️ Вернуться', action: 'back' }
-  ],
-  controls: [
-    { label: '↩️ Вернуться', action: 'back' }
-  ]
+  'metro-list': [{ label: 'Вернуться', icon: 'i-back', action: 'back' }],
+  controls: [{ label: 'Вернуться', icon: 'i-back', action: 'back' }]
 };
 
 function renderMenu() {
@@ -855,7 +850,9 @@ function renderMenu() {
   const items = menuConfig[state.currentScreen] || [];
   menu.innerHTML = items.map(it => {
     if (it.divider) return '<div class="divider"></div>';
-    return `<div class="menu-item ${it.danger ? 'danger' : ''}" data-menu-action="${it.action}">${it.label}</div>`;
+    return `<div class="menu-item ${it.danger ? 'danger' : ''}" data-menu-action="${it.action}">
+      <svg class="ic ${it.danger ? '' : 'ic-green'}"><use href="#${it.icon}"/></svg>${it.label}
+    </div>`;
   }).join('');
   menu.querySelectorAll('.menu-item').forEach(attachRipple);
 }
@@ -871,15 +868,15 @@ document.addEventListener('click', () => {
   document.getElementById('contextMenu').classList.remove('open');
 });
 
-/* ============================================================
-   CONTEXT MENU (long-press / right-click)
-   ============================================================ */
+/* ============ CONTEXT MENU ============ */
 function showContextMenu(x, y, items) {
   const cm = document.getElementById('contextMenu');
   cm.innerHTML = items.map(it =>
-    `<div class="menu-item" data-ctx="${it.action}">${it.label}</div>`
+    `<div class="menu-item" data-ctx="${it.action}">
+      <svg class="ic ic-green"><use href="#${it.icon}"/></svg>${it.label}
+    </div>`
   ).join('');
-  cm.style.left = Math.min(x, window.innerWidth - 180) + 'px';
+  cm.style.left = Math.min(x, window.innerWidth - 200) + 'px';
   cm.style.top = Math.min(y, window.innerHeight - 150) + 'px';
   cm.classList.add('open');
   cm.querySelectorAll('.menu-item').forEach(el => {
@@ -887,7 +884,6 @@ function showContextMenu(x, y, items) {
     el.addEventListener('click', () => handleContextAction(el.dataset.ctx));
   });
 }
-
 function handleContextAction(action) {
   if (action === 'reset-station') {
     state.selectedStation = null;
@@ -897,7 +893,6 @@ function handleContextAction(action) {
   document.getElementById('contextMenu').classList.remove('open');
 }
 
-// Long-press handler
 let pressTimer;
 function attachLongPress(el, cb) {
   el.addEventListener('pointerdown', (e) => {
@@ -908,22 +903,24 @@ function attachLongPress(el, cb) {
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); cb(e); });
 }
 
-/* ============================================================
-   METRO DATA
-   ============================================================ */
+/* ============ METRO ============ */
 const metroStations = [
   'Сокольники', 'Красносельская', 'Комсомольская', 'Красные Ворота',
   'Чистые пруды', 'Лубянка', 'Охотный ряд', 'Библиотека им. Ленина',
   'Кропоткинская', 'Парк культуры', 'Спортивная', 'Воробьёвы горы',
   'Университет', 'Проспект Вернадского', 'Юго-Западная'
 ];
+const animalIcons = { 'Собачка': 'i-dog', 'Кошечка': 'i-cat', 'Кролик': 'i-rabbit' };
 
 function renderMetroList() {
   const list = document.getElementById('metroList');
   list.innerHTML = metroStations.map((s, i) => `
     <div class="list-item ${state.selectedStation === s ? 'selected' : ''}" data-station="${s}">
-      <div class="li-title">${i+1}. ${s}</div>
-      <div class="li-sub">Сокольническая линия · нажмите для выбора</div>
+      <div class="li-icon"><svg class="ic"><use href="#i-station"/></svg></div>
+      <div class="li-body">
+        <div class="li-title">${i+1}. ${s}</div>
+        <div class="li-sub">Сокольническая линия</div>
+      </div>
     </div>
   `).join('');
   list.querySelectorAll('.list-item').forEach(el => {
@@ -936,8 +933,8 @@ function renderMetroList() {
     });
     attachLongPress(el, (e) => {
       showContextMenu(e.clientX, e.clientY, [
-        { label: '🗑️ Сбросить выбор', action: 'reset-station' },
-        { label: 'ℹ️ Информация', action: 'info' }
+        { label: 'Сбросить выбор', icon: 'i-delete', action: 'reset-station' },
+        { label: 'Информация', icon: 'i-info', action: 'info' }
       ]);
     });
   });
@@ -949,32 +946,27 @@ function updateStationDisplay() {
   document.getElementById('metroSelectedText').textContent = txt;
 }
 
-// Context menu on selected station TextView
 const metroCard = document.getElementById('metroSelectedCard');
 attachLongPress(metroCard, (e) => {
   showContextMenu(e.clientX, e.clientY, [
-    { label: '🗑️ Сбросить станцию', action: 'reset-station' }
+    { label: 'Сбросить станцию', icon: 'i-delete', action: 'reset-station' }
   ]);
 });
 
-/* ============================================================
-   CLASSMATES (Задание 1 + 2)
-   ============================================================ */
+/* ============ CLASSMATES ============ */
 const sampleNames = [
-  'Петров Пётр Петрович',
-  'Сидорова Анна Игоревна',
-  'Кузнецов Иван Сергеевич',
-  'Смирнова Ольга Дмитриевна',
+  'Петров Пётр Петрович', 'Сидорова Анна Игоревна',
+  'Кузнецов Иван Сергеевич', 'Смирнова Ольга Дмитриевна',
   'Волков Алексей Николаевич'
 ];
 
 async function seedClassmates() {
-  if (state.classmatesSeeded) return;
+  if (state.seeded) return;
   await DB.deleteAll('classmates');
   for (const name of sampleNames) {
     await DB.insert('classmates', { name, addedAt: new Date().toISOString() });
   }
-  state.classmatesSeeded = true;
+  state.seeded = true;
 }
 
 async function renderClassmates() {
@@ -982,12 +974,18 @@ async function renderClassmates() {
   const list = await DB.getAll('classmates');
   const container = document.getElementById('classmatesList');
   if (!list.length) {
-    container.innerHTML = `<div class="empty"><div class="emoji">📭</div>Список пуст</div>`;
+    container.innerHTML = `<div class="empty">
+      <svg class="ic empty-icon"><use href="#i-empty"/></svg>
+      <div>Список пуст</div>
+    </div>`;
     return;
   }
   container.innerHTML = list.map(s => `
     <div class="card">
-      <div class="card-title">#${s.id}</div>
+      <div class="card-title">
+        <svg class="ic"><use href="#i-user"/></svg>
+        #${s.id}
+      </div>
       <div class="card-body">
         <div class="primary" style="font-size:16px;">${s.name}</div>
         <div class="text-muted mt-8">Добавлено: ${new Date(s.addedAt).toLocaleString('ru-RU')}</div>
@@ -1000,7 +998,7 @@ async function addClassmate() {
   const name = prompt('ФИО нового одногруппника:');
   if (!name) return;
   await DB.insert('classmates', { name, addedAt: new Date().toISOString() });
-  toast('Запись добавлена ✓');
+  toast('Запись добавлена');
   if (state.currentScreen === 'classmates') renderClassmates();
 }
 
@@ -1009,39 +1007,35 @@ async function updateLastClassmate() {
   if (!last) { toast('Нет записей'); return; }
   last.name = 'Иванов Иван Иванович';
   await DB.update('classmates', last);
-  toast(`Запись #${last.id} обновлена ✓`);
+  toast(`Запись #${last.id} обновлена`);
   if (state.currentScreen === 'classmates') renderClassmates();
 }
 
 async function resetDB() {
   if (!confirm('Удалить все записи из БД?')) return;
   await DB.deleteAll('classmates');
-  state.classmatesSeeded = false;
+  state.seeded = false;
   toast('БД очищена');
   if (state.currentScreen === 'classmates') renderClassmates();
 }
 
-/* ============================================================
-   CONTROLS (Задание 7)
-   ============================================================ */
-document.getElementById('smileBtn').addEventListener('click', () => {
-  toast('Кнопка нажата 😊');
-});
+/* ============ CONTROLS ============ */
+document.getElementById('smileBtn').addEventListener('click', () => toast('Кнопка нажата'));
 document.getElementById('smileBtn').addEventListener('focus', function() { this.classList.add('focused'); });
 document.getElementById('smileBtn').addEventListener('blur', function() { this.classList.remove('focused'); });
 
 document.getElementById('chkBox').addEventListener('change', (e) => {
-  toast(e.target.checked ? 'Отмечено ✓' : 'Не отмечено');
+  toast(e.target.checked ? 'Отмечено' : 'Не отмечено');
 });
 
 document.getElementById('toggleBtn').addEventListener('change', (e) => {
   document.getElementById('toggleLabel').textContent =
-    e.target.checked ? 'Звонок включен 🔔' : 'Звонок выключен 🔕';
+    e.target.checked ? 'Звонок включен' : 'Звонок выключен';
   toast(e.target.checked ? 'Включено' : 'Выключено');
 });
 
 document.querySelectorAll('input[name="animal"]').forEach(r => {
-  r.addEventListener('change', (e) => toast(`Выбрано животное: ${e.target.value}`));
+  r.addEventListener('change', (e) => toast(`Выбрано: ${e.target.value}`));
 });
 
 const userNameInput = document.getElementById('userName');
@@ -1049,7 +1043,7 @@ userNameInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
     const val = userNameInput.value.trim();
-    if (val) toast(`Привет, ${val}! 👋`);
+    if (val) toast(`Привет, ${val}!`);
     else toast('Введите имя');
   }
 });
@@ -1059,15 +1053,12 @@ document.getElementById('btnClear').addEventListener('click', () => {
   toast('Поле очищено');
 });
 
-/* ============================================================
-   MENU ACTIONS DISPATCHER
-   ============================================================ */
+/* ============ DISPATCHERS ============ */
 document.getElementById('dropdownMenu').addEventListener('click', (e) => {
   const item = e.target.closest('.menu-item');
   if (!item) return;
-  const action = item.dataset.menuAction;
   document.getElementById('dropdownMenu').classList.remove('open');
-  handleMenuAction(action);
+  handleMenuAction(item.dataset.menuAction);
 });
 
 function handleMenuAction(action) {
@@ -1080,81 +1071,56 @@ function handleMenuAction(action) {
       updateStationDisplay();
       toast('Станция сброшена');
       break;
-    case 'about':
-      toast('Android Lab → PWA · v1.0 · IndexedDB');
-      break;
+    case 'about': toast('Android Lab PWA · v1.0 · IndexedDB'); break;
     case 'exit':
       if (confirm('Выйти из приложения?')) {
-        toast('До свидания 👋');
+        toast('До свидания');
         setTimeout(() => window.close(), 800);
       }
       break;
   }
 }
 
-/* ============================================================
-   ACTION DISPATCHER (кнопки экранов)
-   ============================================================ */
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const action = btn.dataset.action;
   switch(action) {
-    case 'show-classmates':
-      navigateTo('classmates');
-      renderClassmates();
-      break;
+    case 'show-classmates': navigateTo('classmates'); renderClassmates(); break;
     case 'add-classmate': addClassmate(); break;
     case 'update-last': updateLastClassmate(); break;
     case 'open-metro': navigateTo('metro'); break;
-    case 'open-metro-list':
-      navigateTo('metro-list');
-      renderMetroList();
-      break;
+    case 'open-metro-list': navigateTo('metro-list'); renderMetroList(); break;
     case 'open-controls': navigateTo('controls'); break;
     case 'share-app':
       if (navigator.share) {
         navigator.share({ title: 'Android Lab PWA', text: 'Смотри, какой PWA!', url: location.href })
           .catch(() => toast('Не удалось поделиться'));
-      } else {
-        toast('Web Share не поддерживается');
-      }
+      } else toast('Web Share не поддерживается');
       break;
   }
 });
 
-/* ============================================================
-   BACK BUTTON
-   ============================================================ */
 document.getElementById('btnBack').addEventListener('click', goBack);
 window.addEventListener('popstate', () => { if (state.history.length > 1) goBack(); });
 
-/* ============================================================
-   CLOCK (status bar)
-   ============================================================ */
+/* ============ CLOCK ============ */
 function updateClock() {
-  const d = new Date();
   document.getElementById('clock').textContent =
-    d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 }
 setInterval(updateClock, 1000);
 updateClock();
 
-/* ============================================================
-   INIT
-   ============================================================ */
+/* ============ INIT ============ */
 (async function init() {
   try {
     await DB.open();
-    console.log('[DB] IndexedDB ready');
-    toast('Приложение готово ✓', 1500);
+    toast('Приложение готово', 1500);
   } catch (e) {
-    console.error('[DB] Error:', e);
     toast('Ошибка БД: ' + e.message, 4000);
   }
   updateAppBar();
-
-  // Register SW
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW failed:', e));
   }
