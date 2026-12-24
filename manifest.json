@@ -1,16 +1,14 @@
 {
-  "id": "./",
   "name": "Android Lab PWA",
   "short_name": "AndroidLab",
   "description": "Адаптация Android-лабораторной работы в Progressive Web App",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#121212",
   "theme_color": "#121212",
   "lang": "ru-RU",
-  "categories": ["education", "developer tools"],
+  "categories": ["education"],
   "icons": [
     {
       "src": "icons/icon-192.png",
